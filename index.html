@@ -1,33 +1,1142 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-AU">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sumwell</title>
-  <link rel="icon" href="icon.png">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sumwell</title>
+<meta name="description" content="Mental maths graded on speed, and the whole Australian Curriculum from Foundation to Year 10. Free, offline, no account.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one centred column on a dark canvas, the amber reserved for
+   state the app itself would colour -- speed, mastery, the live tile. Tokens
+   are the app's own dark-theme values, so the site and the app are one thing. */
+:root{
+  color-scheme: dark;
+
+  --canvas:#16181C;
+  --surface:#1E1F23;
+  --surface-2:#292A2E;
+  --line:#2E3036;
+  --line-2:#3D4046;
+
+  --ink:#FFFFFF;
+  --ink-2:#B8BABF;
+  --ink-3:#939498;
+
+  --amber:#F4B13B;
+  --amber-ink:#16181C;
+  --amber-soft:#23211E;
+  --ok:#88C73E;
+  --ok-soft:#1B2412;
+  --bad:#FF6B72;
+  --bad-soft:#391418;
+
+  --f-display:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;
+  --f-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Nunito",system-ui,sans-serif;
+  --f-data:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+
+  --r:16px;
+  --r-s:10px;
+  --col:1080px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+
+body{
+  margin:0;
+  background:var(--canvas);
+  color:var(--ink);
+  font:400 17px/1.65 var(--f-body);
+  -webkit-font-smoothing:antialiased;
+}
+
+a{color:var(--amber)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+
+h1,h2,h3{font-family:var(--f-display);font-weight:800;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,6.4vw,66px);line-height:1.04}
+h2{font-size:clamp(27px,3.6vw,38px);line-height:1.12}
+h3{font-size:19px;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+
+.wrap{max-width:var(--col);margin:0 auto;padding:0 20px}
+.narrow{max-width:660px}
+
+.eyebrow{
+  font-family:var(--f-data);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 18px;
+}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--ink-2);line-height:1.55}
+
+/* ---------- masthead ---------- */
+.masthead{
+  position:sticky;top:0;z-index:20;
+  background:rgba(22,24,28,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.masthead .wrap{display:flex;align-items:center;gap:22px;height:62px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);margin-right:auto}
+.brand img{width:30px;height:30px;border-radius:8px;display:block}
+.brand b{font-family:var(--f-display);font-size:19px;font-weight:800;letter-spacing:-.02em}
+.masthead nav{display:flex;gap:20px;font-size:15px}
+.masthead nav a{color:var(--ink-3);text-decoration:none}
+.masthead nav a:hover{color:var(--ink)}
+@media (max-width:520px){.masthead nav a.opt{display:none}}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(ellipse 70% 58% at 16% -8%, rgba(244,177,59,.17), transparent 68%),
+    radial-gradient(ellipse 50% 40% at 92% 4%, rgba(244,177,59,.07), transparent 70%);
+}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:52px;align-items:center;padding-top:72px;padding-bottom:78px}
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;gap:40px;padding-top:52px;padding-bottom:56px}
+}
+.hero h1 .fast{color:var(--amber);display:inline-block}
+.hero .lede{margin:22px 0 0;max-width:33em}
+
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:30px}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  font:600 16px/1 var(--f-body);text-decoration:none;
+  padding:14px 20px;border-radius:12px;border:1px solid transparent;
+  transition:transform .14s ease, background-color .14s ease, border-color .14s ease;
+}
+.btn-primary{background:var(--amber);color:var(--amber-ink)}
+.btn-primary:hover{transform:translateY(-1px);background:#F7BD56}
+.btn-ghost{border-color:var(--line-2);color:var(--ink)}
+.btn-ghost:hover{transform:translateY(-1px);border-color:var(--ink-3)}
+.cta-note{font-size:14px;color:var(--ink-3);margin-top:14px;max-width:38em}
+.cta-note b{color:var(--ink-2);font-weight:600}
+
+.facts{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:30px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-3)}
+.facts span{display:inline-flex;align-items:center;gap:7px}
+.facts span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--amber);flex:none}
+
+/* ---------- the drill ---------- */
+.drill{
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  padding:20px;box-shadow:0 26px 60px rgba(0,0,0,.42);
+}
+.drill-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.drill-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font:600 13px/1 var(--f-body);color:var(--amber-ink);
+  background:var(--amber);padding:6px 11px;border-radius:999px;
+}
+.drill-count{font:400 13px/1 var(--f-data);color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+.stage{
+  background:var(--canvas);border:1px solid var(--line);border-radius:var(--r);
+  padding:26px 18px 22px;text-align:center;min-height:168px;
+  display:flex;flex-direction:column;justify-content:center;gap:12px;
+}
+.q{font-family:var(--f-display);font-size:clamp(38px,7vw,52px);font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.entry{
+  font-family:var(--f-data);font-size:30px;line-height:1.1;min-height:34px;
+  color:var(--amber);font-variant-numeric:tabular-nums;letter-spacing:.04em;
+}
+.entry.wrong{color:var(--bad);animation:nudge .32s ease}
+@keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.hint{font-size:13px;color:var(--ink-3)}
+
+.verdict{display:flex;flex-direction:column;gap:10px;align-items:center}
+.verdict-time{font-family:var(--f-data);font-size:40px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  font:600 13px/1 var(--f-body);padding:7px 12px;border-radius:999px;
+}
+.chip-fast{background:var(--ok-soft);color:var(--ok)}
+.chip-slow{background:var(--amber-soft);color:var(--amber)}
+.chip-miss{background:var(--bad-soft);color:var(--bad)}
+.verdict-note{font-size:14px;color:var(--ink-2);max-width:30em;line-height:1.5}
+.verdict-note b{color:var(--ink);font-weight:600}
+
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.pad button{
+  font:600 22px/1 var(--f-data);font-variant-numeric:tabular-nums;
+  padding:15px 0;border-radius:var(--r-s);cursor:pointer;
+  background:var(--surface-2);color:var(--ink);border:1px solid var(--line-2);
+  transition:background-color .12s ease, transform .08s ease;
+}
+.pad button:hover{background:#34363B}
+.pad button:active{transform:scale(.96)}
+.pad button.util{font-size:15px;font-family:var(--f-body);color:var(--ink-2)}
+.pad button.go{background:var(--amber);color:var(--amber-ink);border-color:var(--amber);font-family:var(--f-body);font-size:16px;grid-column:1/-1}
+.pad button.go:hover{background:#F7BD56}
+
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%}
+.sum-cell{background:var(--surface-2);border-radius:var(--r-s);padding:12px 10px;text-align:center}
+.sum-k{font:400 10px/1 var(--f-data);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3)}
+.sum-v{font-family:var(--f-display);font-size:25px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+
+/* ---------- sections ---------- */
+section{padding:84px 0;border-bottom:1px solid var(--line)}
+@media (max-width:700px){section{padding:60px 0}}
+.sec-head{max-width:640px}
+.sec-head .lede{margin-top:16px}
+
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:48px}
+.split.rev>.shots{order:-1}
+@media (max-width:860px){.split{grid-template-columns:1fr;gap:36px}.split.rev>.shots{order:0}}
+
+/* ---------- phone frame ---------- */
+.shots{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+/* Near-black bezel: the device reads as a silhouette and the lit screen
+   carries the eye. The inset hairline keeps the edge legible where the frame
+   meets the canvas, which is almost the same colour. */
+.phone{
+  flex:0 0 auto;width:232px;max-width:46vw;
+  padding:5px;border-radius:30px;
+  background:linear-gradient(170deg,#26282D,#121316);
+  box-shadow:0 24px 54px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.07);
+}
+.phone img{display:block;width:100%;height:auto;border-radius:25px}
+.phone.tilt{transform:rotate(-2.4deg)}
+.phone.tilt-b{transform:rotate(2.4deg) translateY(16px)}
+@media (max-width:860px){.phone.tilt,.phone.tilt-b{transform:none}}
+.shot-cap{margin-top:14px;font-size:13px;color:var(--ink-3);text-align:center}
+
+/* ---------- feature list ---------- */
+.feats{display:grid;gap:22px;margin-top:8px}
+.feat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.feat .n{
+  font:600 12px/1 var(--f-data);color:var(--amber);
+  border:1px solid var(--line-2);border-radius:7px;padding:6px 8px;
+  font-variant-numeric:tabular-nums;
+}
+.feat p{color:var(--ink-2);font-size:15.5px;margin-top:5px;line-height:1.55}
+
+/* ---------- ladder chart ---------- */
+.chart{margin-top:44px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px 20px 18px}
+.chart svg{display:block;width:100%;height:auto}
+.chart figcaption{margin-top:14px;font-size:14px;color:var(--ink-3);line-height:1.55;max-width:60em}
+
+/* ---------- a figure that steps ---------- */
+.stepper{margin-top:44px}
+.step-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.step-tab{
+  font:600 13px/1 var(--f-body);letter-spacing:.01em;
+  background:transparent;color:var(--ink-3);
+  border:1px solid var(--line);border-radius:999px;
+  padding:9px 15px;cursor:pointer;
+  transition:color .15s ease,border-color .15s ease,background .15s ease;
+}
+.step-tab[aria-selected="true"]{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.step-tab:not([aria-selected="true"]):hover{color:var(--ink);border-color:var(--line-2)}
+/* The figure beside its words. Both figures are 196 units tall and 172 or 300
+   wide, so one column of 320 holds either at a readable size instead of
+   leaving half the panel empty. */
+.step-body{display:grid;grid-template-columns:320px minmax(0,1fr);gap:32px;align-items:center}
+.step-side{min-width:0}
+.step-stage{display:flex;align-items:center;justify-content:center;min-height:250px}
+.step-stage svg{display:block;width:100%;max-width:320px;height:auto;max-height:250px}
+@media (max-width:860px){.step-body{grid-template-columns:1fr;gap:16px}.step-stage{min-height:220px}}
+/* Each layer declares when it is on stage and where it stands; the script
+   reads those attributes and CSS does the moving. */
+.step-stage g{
+  opacity:1;
+  transition:opacity .34s ease, transform .5s cubic-bezier(.33,.1,.25,1);
+  transform-box:view-box;transform-origin:0 0;
+}
+.step-cap{margin:0 0 18px;min-height:6em;font-size:15.5px;line-height:1.6;color:var(--ink-2);max-width:46em}
+@media (max-width:860px){.step-cap{min-height:5.2em;margin-top:14px}}
+.step-bar{display:flex;align-items:center;gap:8px}
+.step-btn{
+  min-width:44px;min-height:44px;
+  border:1px solid var(--line);border-radius:10px;
+  background:var(--surface-2);color:var(--ink);
+  font-size:17px;line-height:1;cursor:pointer;font-family:inherit;
+}
+.step-btn:disabled{opacity:.4;cursor:default}
+.step-btn:not(:disabled):hover{border-color:var(--line-2)}
+.step-count{margin-left:auto;font:400 13px/1 var(--f-data);color:var(--ink-3);font-variant-numeric:tabular-nums}
+/* The figure's own class vocabulary, carried over from the app and repainted
+   in this page's tokens. Sizes are in user units, so they scale with the
+   drawing instead of staying 11px on a figure blown up to 400. */
+.dg-ln{stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.dg-thin{stroke:var(--ink-3);stroke-width:1;fill:none}
+.dg-dash{stroke-dasharray:4 3}
+.dg-shape{fill:var(--surface-2)}
+.dg-hl{fill:var(--amber)}
+.dg-acc-ln{stroke:var(--amber);stroke-width:1.8;fill:none}
+.dg-txt{fill:var(--ink);font-family:var(--f-body);font-size:11.3px;font-weight:500}
+.dg-dim{fill:var(--ink-3);font-size:9.4px}
+.dg-pt{fill:var(--amber)}
+.dg-dot,.dg-point{fill:var(--ink)}
+.dg-carry{fill:var(--amber);font-size:13.2px;font-weight:700}
+.dg-strike{stroke:var(--amber);stroke-width:1.6}
+.dg-spot{fill:var(--amber);opacity:.18}
+.dg-piece{fill:var(--amber);fill-opacity:.22;stroke:var(--amber);stroke-width:1.3}
+.dg-chip{fill:var(--surface-2)}
+@media (prefers-reduced-motion:reduce){.step-stage g{transition:none}}
+
+/* ---------- motion ----------
+   Every rule here is scoped to .js-anim, a class the script adds to <html>
+   only when IntersectionObserver exists AND the reader has not asked for less
+   motion. Without it nothing below applies, so a page with no JavaScript, or
+   one read by somebody who gets sick looking at things slide, is the finished
+   page with everything visible -- not a blank column waiting for a script. */
+.js-anim .rise{opacity:0;transform:translateY(15px)}
+.js-anim .rise{transition:opacity .6s ease, transform .6s cubic-bezier(.22,.61,.36,1)}
+.js-anim .rise.in{opacity:1;transform:none}
+
+/* The masthead earns its line only once there is something above it. */
+.masthead{transition:border-color .3s ease, background-color .3s ease}
+.js-anim .masthead:not(.scrolled){border-bottom-color:transparent;background:transparent;backdrop-filter:none}
+.masthead nav a{transition:color .18s ease}
+.masthead nav a[aria-current]{color:var(--amber)}
+
+/* The ladder is an argument about counting, so it is worth watching it count:
+   the two rows draw, then the reviews land one at a time. The fast row stops
+   after four while the slow one is still going, which is the whole point and
+   is lost the moment both rows are simply there. */
+.js-anim .lad-line{stroke-dasharray:600;stroke-dashoffset:600}
+.js-anim .chart.in .lad-line{animation:draw .9s cubic-bezier(.22,.61,.36,1) forwards}
+.js-anim .chart.in .lad-line.b{animation-delay:.16s}
+.js-anim .lad-dots circle{opacity:0;transform:scale(.35);transform-box:fill-box;transform-origin:center}
+.js-anim .chart.in .lad-dots circle{animation:pop .42s cubic-bezier(.34,1.32,.5,1) forwards}
+.js-anim .chart.in .lad-dots.fast circle:nth-child(1){animation-delay:.60s}
+.js-anim .chart.in .lad-dots.fast circle:nth-child(2){animation-delay:.78s}
+.js-anim .chart.in .lad-dots.fast circle:nth-child(3){animation-delay:.96s}
+.js-anim .chart.in .lad-dots.fast circle:nth-child(4){animation-delay:1.14s}
+.js-anim .chart.in .lad-dots.slow circle:nth-child(1){animation-delay:.74s}
+.js-anim .chart.in .lad-dots.slow circle:nth-child(2){animation-delay:.88s}
+.js-anim .chart.in .lad-dots.slow circle:nth-child(3){animation-delay:1.02s}
+.js-anim .chart.in .lad-dots.slow circle:nth-child(4){animation-delay:1.16s}
+.js-anim .chart.in .lad-dots.slow circle:nth-child(5){animation-delay:1.30s}
+.js-anim .chart.in .lad-dots.slow circle:nth-child(6){animation-delay:1.44s}
+.js-anim .chart.in .lad-dots.slow circle:nth-child(7){animation-delay:1.58s}
+.js-anim .chart.in .lad-dots.slow circle:nth-child(8){animation-delay:1.72s}
+.js-anim .chart.in .lad-dots.slow circle:nth-child(9){animation-delay:1.86s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{opacity:1;transform:none}}
+
+/* Hover: a card you can feel is a card you believe is a thing. */
+.method,.not{transition:transform .18s ease, border-color .18s ease, background-color .18s ease}
+.method:hover,.not:hover{transform:translateY(-2px);border-color:var(--line-2)}
+.phone{transition:transform .45s cubic-bezier(.22,.61,.36,1), box-shadow .45s ease}
+@media (hover:hover) and (min-width:861px){
+  .shots:hover .phone{box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .phone.tilt:hover{transform:rotate(-1.2deg) translateY(-6px)}
+  .phone.tilt-b:hover{transform:rotate(1.2deg) translateY(10px)}
+  .shots:hover .phone:not(:hover){opacity:.82}
+  .phone{transition:transform .45s cubic-bezier(.22,.61,.36,1), box-shadow .45s ease, opacity .45s ease}
+}
+
+/* ---------- methods ---------- */
+.methods{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:12px;margin-top:40px}
+.method{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);
+  padding:15px 16px;display:grid;gap:7px;
+}
+.method .k{font:400 11px/1 var(--f-data);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.method .t{font-size:15.5px;line-height:1.4;color:var(--ink)}
+
+/* ---------- privacy ---------- */
+.privacy{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:40px 34px;margin-top:44px}
+@media (max-width:700px){.privacy{padding:28px 22px}}
+.nots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:28px}
+.not{
+  border:1px solid var(--line);border-radius:var(--r-s);padding:13px 14px;
+  font:600 14px/1.35 var(--f-body);color:var(--ink-2);display:flex;align-items:center;gap:9px;
+}
+.not::before{content:"";width:14px;height:2px;background:var(--bad);flex:none;border-radius:2px}
+
+/* ---------- footer ---------- */
+footer{padding:54px 0 70px;color:var(--ink-3);font-size:14px;line-height:1.65}
+footer .wrap{display:grid;gap:26px}
+.foot-top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+.foot-top a{color:var(--ink-2);text-decoration:none}
+.foot-top a:hover{color:var(--ink)}
+.attrib{max-width:62em;border-top:1px solid var(--line);padding-top:24px}
+.attrib a{color:var(--ink-2)}
+</style>
 </head>
 <body>
-  <main>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="icon.png" alt=""><b>Sumwell</b></a>
     <nav>
-      <a href="./" aria-current="page">Sumwell</a>
+      <a class="opt" href="#speed">Speed</a>
+      <a class="opt" href="#course">Course</a>
+      <a class="opt" href="#privacy">Privacy</a>
+      <a href="support.html">Support</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Mental maths &middot; Foundation to Year 10</p>
+      <h1>A right answer isn't the goal. A <span class="fast">fast</span> one is.</h1>
+      <p class="lede">Every other app marks you right or wrong. Sumwell marks you fast or slow &mdash; because a fact you worked out is a fact you don't know yet. Behind the drill sits the whole Australian Curriculum, taught lesson by lesson.</p>
+
+      <div class="cta">
+        <a class="btn btn-primary" href="https://apps.apple.com/au/app/id6841880397">App Store &middot; iPhone</a>
+        <a class="btn btn-ghost" href="#speed">See how it marks you</a>
+      </div>
+      <p class="cta-note"><b>In review.</b> Submitted 3 December 2026; the link opens the listing once Apple approves it.</p>
+
+      <p class="facts">
+        <span>Free, no in-app purchases</span>
+        <span>No account</span>
+        <span>Works offline</span>
+        <span>Rated 4+</span>
+      </p>
+    </div>
+
+    <div>
+      <div class="drill" id="drill">
+        <div class="drill-head">
+          <span class="drill-tag">Smart Deck</span>
+          <span class="drill-count"><span id="dIdx">1</span> / 5</span>
+        </div>
+
+        <div class="stage" id="dStage">
+          <p class="q" id="dQ">7 &times; 8</p>
+          <p class="entry" id="dEntry">&nbsp;</p>
+          <p class="hint" id="dHint">Tap it, or type it. The clock started when you read it.</p>
+        </div>
+
+        <div class="pad" id="dPad">
+          <button type="button" data-k="7">7</button>
+          <button type="button" data-k="8">8</button>
+          <button type="button" data-k="9">9</button>
+          <button type="button" data-k="4">4</button>
+          <button type="button" data-k="5">5</button>
+          <button type="button" data-k="6">6</button>
+          <button type="button" data-k="1">1</button>
+          <button type="button" data-k="2">2</button>
+          <button type="button" data-k="3">3</button>
+          <button type="button" class="util" data-k="del">Delete</button>
+          <button type="button" data-k="0">0</button>
+          <button type="button" class="util" data-k="clear">Clear</button>
+        </div>
+      </div>
+      <p class="shot-cap">A working piece of the trainer. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</div>
+
+<section id="speed">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">01 &middot; The clock</p>
+      <h2>Slow and correct is still unlearned</h2>
+      <p class="lede">Reconstructing 7 &times; 8 from 7 &times; 7 takes a second and a half, and it works. It also means the fact isn't there yet. Sumwell times every answer and schedules each fact on its own, by how quickly you actually recall it.</p>
+    </div>
+
+    <div class="split">
+      <div class="feats">
+        <div class="feat">
+          <span class="n">SD</span>
+          <div>
+            <h3>Smart Deck</h3>
+            <p>Forty questions drawn from whatever is due. Answer slowly and the fact comes back tomorrow; answer it cold and it goes away for a month.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <span class="n">60</span>
+          <div>
+            <h3>Sprint</h3>
+            <p>Sixty seconds, as many as you can. One number to beat.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <span class="n">WS</span>
+          <div>
+            <h3>Weak spots</h3>
+            <p>The facts you keep missing, grouped into the pattern behind them &mdash; and the mental method that fixes it.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <span class="n">&divide;</span>
+          <div>
+            <h3>Every fact tracked separately</h3>
+            <p>Addition, subtraction, multiplication and division each carry their own schedule. Being quick at 6 &times; 7 says nothing about 42 &divide; 6.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="shots">
+        <div>
+          <div class="phone"><img src="shots/05-session.jpg" alt="A Smart Deck question, 28 divided by 7, with the answer being typed on the keypad." width="540" height="1174" loading="lazy"></div>
+          <p class="shot-cap">One of forty. The tag says this one should be recall, not working out</p>
+        </div>
+      </div>
+    </div>
+
+    <figure class="chart">
+      <svg viewBox="0 0 680 196" role="img" aria-labelledby="ladderTitle">
+        <title id="ladderTitle">Two facts over thirty days. The fast one is reviewed four times; the slow one, nine.</title>
+        <g font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11" fill="#939498">
+          <text x="40" y="188">day 0</text>
+          <text x="233" y="188">10</text>
+          <text x="433" y="188">20</text>
+          <text x="625" y="188">30</text>
+        </g>
+        <line x1="40" y1="168" x2="640" y2="168" stroke="#2E3036" stroke-width="1"></line>
+
+        <text x="40" y="34" font-family="ui-rounded, SF Pro Rounded, system-ui, sans-serif" font-size="13" font-weight="700" fill="#F4B13B">Recalled in 0.9 s</text>
+        <line class="lad-line" x1="40" y1="60" x2="640" y2="60" stroke="#3D4046" stroke-width="2" stroke-linecap="round"></line>
+        <g class="lad-dots fast" fill="#F4B13B">
+          <circle cx="60" cy="60" r="6"></circle>
+          <circle cx="120" cy="60" r="6"></circle>
+          <circle cx="260" cy="60" r="6"></circle>
+          <circle cx="620" cy="60" r="6"></circle>
+        </g>
+        <g font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="10.5" fill="#939498">
+          <text x="60" y="80" text-anchor="middle">1d</text>
+          <text x="120" y="80" text-anchor="middle">4d</text>
+          <text x="260" y="80" text-anchor="middle">11d</text>
+          <text x="620" y="80" text-anchor="middle">30d</text>
+        </g>
+
+        <text x="40" y="114" font-family="ui-rounded, SF Pro Rounded, system-ui, sans-serif" font-size="13" font-weight="700" fill="#B8BABF">Correct, but 3.4 s</text>
+        <line class="lad-line b" x1="40" y1="140" x2="640" y2="140" stroke="#2E3036" stroke-width="2" stroke-linecap="round"></line>
+        <g class="lad-dots slow" fill="#B8BABF">
+          <circle cx="60" cy="140" r="5"></circle>
+          <circle cx="100" cy="140" r="5"></circle>
+          <circle cx="140" cy="140" r="5"></circle>
+          <circle cx="200" cy="140" r="5"></circle>
+          <circle cx="280" cy="140" r="5"></circle>
+          <circle cx="360" cy="140" r="5"></circle>
+          <circle cx="440" cy="140" r="5"></circle>
+          <circle cx="520" cy="140" r="5"></circle>
+          <circle cx="620" cy="140" r="5"></circle>
+        </g>
+      </svg>
+      <figcaption>Two facts you never once got wrong. Over the same month the fast one is reviewed four times and the slow one nine, because only one of them is finished. Marking on correctness alone cannot tell them apart.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="course">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">02 &middot; The course</p>
+      <h2>195 content descriptions, taught and then practised</h2>
+      <p class="lede">The Australian Curriculum: Mathematics Version 9.0, Foundation to Year 10, plus ACARA's optional post-Year 10 content. Not a list of exercises &mdash; every lesson explains the idea first, in writing a person can follow.</p>
+    </div>
+
+    <div class="split rev">
+      <div class="shots">
+        <div class="phone tilt"><img src="shots/02-course.jpg" alt="The course map, listing year levels and lessons." width="540" height="1174" loading="lazy"></div>
+        <div class="phone tilt-b"><img src="shots/06-lesson.jpg" alt="A Year 4 lesson on tenths and hundredths, with a hundred-square diagram the app draws in its dark theme." width="540" height="1174" loading="lazy"></div>
+      </div>
+
+      <div class="feats">
+        <div class="feat">
+          <span class="n">01</span>
+          <div>
+            <h3>Diagrams that follow the page</h3>
+            <p>Figures are drawn by the app as SVG, so they stay sharp and switch with light and dark mode instead of sitting there as grey screenshots.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <span class="n">02</span>
+          <div>
+            <h3>Figures you step through</h3>
+            <p>Where the order is the hard part &mdash; long division, column multiplication &mdash; the figure advances one move at a time, at your pace.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <span class="n">03</span>
+          <div>
+            <h3>Worked examples, then three levels</h3>
+            <p>Each lesson shows the method on real numbers, then practises it at three levels until it's mastered. Questions are generated on the device, so they never run out.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <span class="n">04</span>
+          <div>
+            <h3>Find your level</h3>
+            <p>A placement test skips what you already know, so an adult brushing up doesn't start at Foundation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <figure class="chart stepper">
+      <div class="step-tabs" role="tablist" aria-label="Which method to step through">
+        <button type="button" class="step-tab" role="tab" id="stepTab0" aria-selected="true" aria-controls="stepStage" data-f="0">Column multiplication</button>
+        <button type="button" class="step-tab" role="tab" id="stepTab1" aria-selected="false" aria-controls="stepStage" data-f="1">Long division</button>
+      </div>
+      <div class="step-body">
+        <div class="step-stage" id="stepStage" role="tabpanel" aria-labelledby="stepTab0"></div>
+        <div class="step-side">
+          <p class="step-cap" id="stepCap" aria-live="polite" aria-atomic="true"></p>
+          <div class="step-bar">
+            <button type="button" class="step-btn" id="stepBack" aria-label="Previous step">&lsaquo;</button>
+            <button type="button" class="step-btn" id="stepPlay" aria-label="Play">&#9654;</button>
+            <button type="button" class="step-btn" id="stepNext" aria-label="Next step">&rsaquo;</button>
+            <span class="step-count" id="stepCount"></span>
+          </div>
+        </div>
+      </div>
+      <figcaption id="stepNote"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="methods">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">03 &middot; Methods</p>
+      <h2>Fifteen methods for the maths you do standing up</h2>
+      <p class="lede">Taught and practised like lessons, aimed at the arithmetic that turns up in a shop, on a worksite, or halfway through a meeting.</p>
+    </div>
+
+    <div class="methods">
+      <div class="method"><span class="k">The engine</span><span class="t">Two slots, then write one down</span></div>
+      <div class="method"><span class="k">The engine</span><span class="t">The money facts worth knowing cold</span></div>
+      <div class="method"><span class="k">The engine</span><span class="t">Count up, never take away</span></div>
+      <div class="method"><span class="k">Per cent</span><span class="t">Any percentage, from ten and one</span></div>
+      <div class="method"><span class="k">Per cent</span><span class="t">Undoing a rise: take a smaller percentage off</span></div>
+      <div class="method"><span class="k">Per cent</span><span class="t">GST both ways, and the supplier check</span></div>
+      <div class="method"><span class="k">Per cent</span><span class="t">Successive changes: multiply what you keep</span></div>
+      <div class="method"><span class="k">Pricing</span><span class="t">Markup is not margin</span></div>
+      <div class="method"><span class="k">Pricing</span><span class="t">Up or down by what per cent?</span></div>
+      <div class="method"><span class="k">Pricing</span><span class="t">Annualise and pro-rate: five factors</span></div>
+      <div class="method"><span class="k">Estimating</span><span class="t">How big should this be, and which way am I wrong?</span></div>
+      <div class="method"><span class="k">Estimating</span><span class="t">Cluster the column, or front-end it</span></div>
+      <div class="method"><span class="k">Estimating</span><span class="t">Per unit, per head, per pallet</span></div>
+      <div class="method"><span class="k">Errors</span><span class="t">When it does not balance, divide the gap</span></div>
+      <div class="method"><span class="k">Errors</span><span class="t">Nothing at work arrives labelled</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="progress">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">04 &middot; Progress</p>
+      <h2>Numbers that say something</h2>
+      <p class="lede">Not a streak and a badge. Recall time by operation and by day, a times-table grid that fills in as each fact becomes automatic, and the patterns behind what you keep missing.</p>
+    </div>
+
+    <div class="split">
+      <div class="feats">
+        <div class="feat">
+          <span class="n">TIME</span>
+          <div>
+            <h3>Recall time, not score</h3>
+            <p>Seconds per answer, by operation and across days, so improvement shows up as the thing you were actually training.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <span class="n">GRID</span>
+          <div>
+            <h3>The times-table grid</h3>
+            <p>One square per fact, filling in as it becomes automatic. The holes are the point.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <span class="n">CODE</span>
+          <div>
+            <h3>Backup &amp; restore</h3>
+            <p>Your progress comes out as a text code you copy and keep. No cloud, no account, nothing to lose when you change phones.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="shots">
+        <div class="phone tilt"><img src="shots/03-progress.jpg" alt="The progress screen: median recall down from 2.3 to 1.4 seconds, with a then-versus-now row for each operation." width="540" height="1174" loading="lazy"></div>
+        <div class="phone tilt-b"><img src="shots/04-weakspots.jpg" alt="The weak spots screen naming multiplication as the slowest operation, with a button to drill the twenty-four facts behind it." width="540" height="1174" loading="lazy"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">05 &middot; Privacy</p>
+      <h2>It makes no network requests. At all.</h2>
+    </div>
+
+    <div class="privacy">
+      <p class="lede">Not &ldquo;we don't sell your data&rdquo;. There is no server to send it to. Sumwell has no networking code in it, which is why it works in aeroplane mode and why nobody &mdash; including us &mdash; can see a single thing you answer.</p>
+      <div class="nots">
+        <span class="not">No account</span>
+        <span class="not">No sign-in</span>
+        <span class="not">No ads</span>
+        <span class="not">No analytics</span>
+        <span class="not">No tracking</span>
+        <span class="not">No subscription</span>
+        <span class="not">No crash reporter</span>
+        <span class="not">No AI service</span>
+      </div>
+      <p class="cta-note" style="margin-top:26px">Everything you do is stored on the phone itself. The only two links in the app open this site's support and privacy pages in Safari.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <a class="brand" href="./"><img src="icon.png" alt=""><b>Sumwell</b></a>
       <a href="support.html">Support</a>
       <a href="privacy.html">Privacy</a>
-    </nav>
+      <a href="https://apps.apple.com/au/app/id6841880397">App Store</a>
+    </div>
+    <p class="attrib">
+      This app is aligned to the Australian Curriculum: Mathematics Version 9.0. &copy; Australian Curriculum, Assessment and Reporting Authority (ACARA) 2010 to present, unless otherwise indicated. The curriculum's content descriptions were downloaded from the Australian Curriculum website and were modified; the lessons, explanations, diagrams and practice questions built on them are this app's own. Material is used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Sumwell is not affiliated with ACARA, and has not been endorsed or approved by it.
+      <br><br>&copy; 2026 Lun Do.
+    </p>
+  </div>
+</footer>
 
-    <h1>Sumwell</h1>
-    <p class="lede">Mental maths, and the whole Australian Curriculum from Foundation to Year&nbsp;10. Free, with no ads and no account.</p>
+<script>
+(function () {
+  "use strict";
 
-    <h2>A right answer isn't the goal</h2>
-    <p>Most maths apps mark you right or wrong. Sumwell marks you fast or slow. An answer you worked out correctly but slowly isn't a fact you know &mdash; it's a fact you can still reconstruct, so Sumwell treats it as unlearned and brings it back around. Every addition, subtraction, multiplication and division fact is scheduled on its own, by how quickly you actually recall it.</p>
+  // Facts the trainer actually drills: the ones people reconstruct instead of recall.
+  var FACTS = [
+    { q: "7 × 8", a: 56 },
+    { q: "6 × 9", a: 54 },
+    { q: "13 − 5", a: 8 },
+    { q: "48 ÷ 6", a: 8 },
+    { q: "9 × 7", a: 63 },
+    { q: "56 ÷ 7", a: 8 },
+    { q: "8 × 6", a: 48 },
+    { q: "15 − 7", a: 8 }
+  ];
+  var ROUNDS = 5;
+  var FLUENT = 2000;   // ms. Under this is recall; over it is reconstruction.
+  var SLOW   = 4500;   // ms. Over this it is treated as a miss.
 
-    <h2>And a full course behind it</h2>
-    <p>The Australian Curriculum: Mathematics Version 9.0, Foundation to Year&nbsp;10, plus the optional post-Year&nbsp;10 content &mdash; 195 content descriptions, each taught and then practised until you've mastered it. A placement test finds your level so you skip what you already know.</p>
+  var stage = document.getElementById("dStage");
+  var pad   = document.getElementById("dPad");
+  var idxEl = document.getElementById("dIdx");
 
-    <h2>Nothing leaves your phone</h2>
-    <p>No account, no sign-in, no ads, no subscription, no analytics. Sumwell makes no network requests at all, so everything you do stays on your phone and nobody else, including us, can see it. It works in aeroplane mode because there's nothing for it to connect to.</p>
+  var deck = [], round = 0, typed = "", started = 0, current = null, times = [], fluent = 0, locked = false;
 
-    <footer>&copy; 2026 Lun Do</footer>
-  </main>
+  function shuffle(list) {
+    var a = list.slice(), i, j, t;
+    for (i = a.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function fmt(ms) { return (ms / 1000).toFixed(1) + " s"; }
+
+  function renderPad() {
+    pad.innerHTML =
+      '<button type="button" data-k="7">7</button>' +
+      '<button type="button" data-k="8">8</button>' +
+      '<button type="button" data-k="9">9</button>' +
+      '<button type="button" data-k="4">4</button>' +
+      '<button type="button" data-k="5">5</button>' +
+      '<button type="button" data-k="6">6</button>' +
+      '<button type="button" data-k="1">1</button>' +
+      '<button type="button" data-k="2">2</button>' +
+      '<button type="button" data-k="3">3</button>' +
+      '<button type="button" class="util" data-k="del">Delete</button>' +
+      '<button type="button" data-k="0">0</button>' +
+      '<button type="button" class="util" data-k="clear">Clear</button>';
+    pad.hidden = false;
+  }
+
+  function ask() {
+    current = deck[round];
+    typed = "";
+    locked = false;
+    idxEl.textContent = String(round + 1);
+    stage.innerHTML =
+      '<p class="q" id="dQ"></p>' +
+      '<p class="entry" id="dEntry">&nbsp;</p>' +
+      '<p class="hint">Tap it, or type it. The clock started when you read it.</p>';
+    document.getElementById("dQ").textContent = current.q;
+    renderPad();
+    started = performance.now();
+  }
+
+  function draw() {
+    var e = document.getElementById("dEntry");
+    if (e) { e.innerHTML = typed === "" ? "&nbsp;" : typed; }
+  }
+
+  function miss() {
+    var e = document.getElementById("dEntry");
+    if (!e) { return; }
+    e.classList.add("wrong");
+    window.setTimeout(function () {
+      typed = "";
+      e.classList.remove("wrong");
+      draw();
+    }, 320);
+  }
+
+  function verdict(ms, missed) {
+    var cls, label, note;
+    if (missed) {
+      cls = "chip-miss"; label = "Missed";
+      note = "Back in the deck for <b>tomorrow</b>. A fact you get wrong is the easiest kind to fix.";
+    } else if (ms < FLUENT) {
+      cls = "chip-fast"; label = "Recalled";
+      fluent++;
+      note = "You didn't work that out, you knew it. Next review in <b>" + (9 + Math.round(Math.random() * 6)) + " days</b>.";
+    } else {
+      cls = "chip-slow"; label = "Reconstructed";
+      note = "Correct, and still unlearned — that pause is the fact being rebuilt. Back <b>tomorrow</b>.";
+    }
+    if (!missed) { times.push(ms); }
+
+    pad.hidden = true;
+    stage.innerHTML =
+      '<div class="verdict">' +
+        '<p class="verdict-time">' + (missed ? "—" : fmt(ms)) + '</p>' +
+        '<span class="chip ' + cls + '">' + label + '</span>' +
+        '<p class="verdict-note">' + note + '</p>' +
+      '</div>';
+
+    var go = document.createElement("button");
+    go.type = "button";
+    go.className = "go";
+    go.textContent = round + 1 < ROUNDS ? "Next fact" : "See the session";
+    go.addEventListener("click", function () {
+      round++;
+      if (round < ROUNDS) { ask(); } else { summary(); }
+    });
+    pad.hidden = false;
+    pad.innerHTML = "";
+    pad.appendChild(go);
+  }
+
+  function summary() {
+    var median = "—";
+    if (times.length) {
+      var s = times.slice().sort(function (a, b) { return a - b; });
+      var m = s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+      median = (m / 1000).toFixed(1);
+    }
+    idxEl.textContent = String(ROUNDS);
+    stage.innerHTML =
+      '<div class="verdict" style="gap:14px">' +
+        '<div class="summary">' +
+          '<div class="sum-cell"><div class="sum-k">Median</div><div class="sum-v">' + median + '<span style="font-size:15px">s</span></div></div>' +
+          '<div class="sum-cell"><div class="sum-k">Fluent</div><div class="sum-v">' + Math.round((fluent / ROUNDS) * 100) + '<span style="font-size:15px">%</span></div></div>' +
+          '<div class="sum-cell"><div class="sum-k">Answered</div><div class="sum-v">' + ROUNDS + '</div></div>' +
+        '</div>' +
+        '<p class="verdict-note">In the app this is where the deck gets rebuilt: anything under two seconds moves out by weeks, everything else comes back around.</p>' +
+      '</div>';
+
+    var again = document.createElement("button");
+    again.type = "button";
+    again.className = "go";
+    again.textContent = "Run it again";
+    again.addEventListener("click", start);
+    pad.innerHTML = "";
+    pad.appendChild(again);
+  }
+
+  function press(key) {
+    if (locked) { return; }
+    if (key === "clear") { typed = ""; draw(); return; }
+    if (key === "del") { typed = typed.slice(0, -1); draw(); return; }
+    if (typed.length >= 3) { return; }
+
+    typed += key;
+    draw();
+
+    var answer = String(current.a);
+    if (typed.length < answer.length) { return; }
+
+    var ms = performance.now() - started;
+    locked = true;
+    if (typed === answer) {
+      window.setTimeout(function () { verdict(ms, ms > SLOW); }, 160);
+    } else {
+      locked = false;
+      miss();
+    }
+  }
+
+  pad.addEventListener("click", function (ev) {
+    var btn = ev.target.closest("button[data-k]");
+    if (btn) { press(btn.getAttribute("data-k")); }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (pad.hidden || !current) { return; }
+    if (ev.key >= "0" && ev.key <= "9") { press(ev.key); }
+    else if (ev.key === "Backspace") { press("del"); }
+    else if (ev.key === "Escape") { press("clear"); }
+  });
+
+  function start() {
+    deck = shuffle(FACTS).slice(0, ROUNDS);
+    round = 0; times = []; fluent = 0;
+    ask();
+  }
+
+  start();
+}());
+
+/* The figures, and the stepper that drives them. Both come straight out of the
+   app: the SVG is what the app builds, and the few lines below are the same
+   reading of data-in / data-out / data-tf that the app's own engine does. A
+   claim about figures you step through is better kept than described. */
+(function () {
+  "use strict";
+
+  var FIGS = [{"svg":"<svg class=\"dg\" viewBox=\"0 0 172 196\" width=\"172\" height=\"196\" role=\"img\" aria-label=\"long multiplication of 34 by 26, showing why the second row shifts one column left\"><g><text x=\"131\" y=\"26\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\">4</text><text x=\"101\" y=\"26\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\">3</text><text x=\"131\" y=\"54\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\">6</text><text x=\"101\" y=\"54\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\">2</text><text x=\"59\" y=\"54\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\">×</text><line x1=\"30\" y1=\"72\" x2=\"142\" y2=\"72\" class=\"dg-ln\"/></g><g data-in=\"1\" data-out=\"2\"><rect x=\"116\" y=\"40\" width=\"30\" height=\"28\" rx=\"4\" class=\"dg-spot\"/></g><g data-in=\"1\"><text x=\"131\" y=\"94\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\" style=\"font-weight:700\">4</text><text x=\"101\" y=\"94\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\" style=\"font-weight:700\">0</text><text x=\"71\" y=\"94\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\" style=\"font-weight:700\">2</text></g><g data-in=\"2\" data-out=\"4\"><rect x=\"86\" y=\"40\" width=\"30\" height=\"28\" rx=\"4\" class=\"dg-spot\"/></g><g data-in=\"2\"><text x=\"131\" y=\"124\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt dg-carry\" font-size=\"20\">0</text></g><g data-in=\"3\"><text x=\"101\" y=\"124\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\" style=\"font-weight:700\">8</text><text x=\"71\" y=\"124\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\" style=\"font-weight:700\">6</text><text x=\"29\" y=\"124\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\">+</text></g><g data-in=\"4\"><line x1=\"30\" y1=\"144\" x2=\"142\" y2=\"144\" class=\"dg-ln\"/><text x=\"131\" y=\"170\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\" style=\"font-weight:700\">4</text><text x=\"101\" y=\"170\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\" style=\"font-weight:700\">8</text><text x=\"71\" y=\"170\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"20\" style=\"font-weight:700\">8</text></g><g data-in=\"5\"><rect x=\"26\" y=\"154\" width=\"120\" height=\"32\" rx=\"4\" class=\"dg-spot\"/></g></svg>","steps":["34 × 26. Split 26 into 20 + 6: that makes two multiplications, each on its own line, and then one addition.","Start with the 6, the ones digit: 34 × 6 = 204. That row lines up under the ones, like any other sum.","Now the 2, and it is not 2 — it is 2 tens. Whatever it multiplies comes out as a number of tens, so the ones place of this row is empty. Write a 0 in it to hold the rest one column to the left.","34 × 2 = 68, written in front of that 0, which makes 680 — and 34 × 20 is 680, so the row is right.","Add the two rows: 204 + 680 = 884.","34 × 26 = 884. The two rows were 34 × 6 and 34 × 20, which is the partitioning written in columns."]},{"svg":"<svg class=\"dg\" viewBox=\"0 0 300 196\" width=\"300\" height=\"196\" role=\"img\" aria-label=\"dividing 952 by 7 by cutting 3 chunks out of a bar\"><g><text x=\"150\" y=\"22\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"17\" style=\"font-weight:700\">952 ÷ 7</text><rect x=\"14\" y=\"54\" width=\"272\" height=\"38\" rx=\"3\" class=\"dg-ln dg-shape\"/></g><g data-in=\"1\"><rect x=\"14\" y=\"54\" width=\"200\" height=\"38\" class=\"dg-piece\"/><text x=\"114\" y=\"73\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"13\" style=\"font-weight:700\">700</text></g><g data-in=\"1\" data-out=\"2\"><text x=\"14\" y=\"118\" text-anchor=\"start\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"14\">7 × 100 = 700</text><text x=\"14\" y=\"142\" text-anchor=\"start\" dominant-baseline=\"middle\" class=\"dg-txt dg-carry\" font-size=\"14\">groups so far: 100</text><text x=\"14\" y=\"166\" text-anchor=\"start\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"14\">still to share: 252</text></g><g data-in=\"2\"><rect x=\"214\" y=\"54\" width=\"60\" height=\"38\" class=\"dg-piece\"/><text x=\"244\" y=\"73\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"13\" style=\"font-weight:700\">210</text></g><g data-in=\"2\" data-out=\"3\"><text x=\"14\" y=\"118\" text-anchor=\"start\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"14\">7 × 30 = 210</text><text x=\"14\" y=\"142\" text-anchor=\"start\" dominant-baseline=\"middle\" class=\"dg-txt dg-carry\" font-size=\"14\">groups so far: 130</text><text x=\"14\" y=\"166\" text-anchor=\"start\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"14\">still to share: 42</text></g><g data-in=\"3\"><rect x=\"274\" y=\"54\" width=\"12\" height=\"38\" class=\"dg-piece\"/><text x=\"280\" y=\"42\" text-anchor=\"middle\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"12\" style=\"font-weight:700\">42</text></g><g data-in=\"3\" data-out=\"4\"><text x=\"14\" y=\"118\" text-anchor=\"start\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"14\">7 × 6 = 42</text><text x=\"14\" y=\"142\" text-anchor=\"start\" dominant-baseline=\"middle\" class=\"dg-txt dg-carry\" font-size=\"14\">groups so far: 136</text><text x=\"14\" y=\"166\" text-anchor=\"start\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"14\">still to share: 0</text></g><g data-in=\"4\"><text x=\"14\" y=\"118\" text-anchor=\"start\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"14\">Add the groups: 100 + 30 + 6 = 136</text><text x=\"14\" y=\"142\" text-anchor=\"start\" dominant-baseline=\"middle\" class=\"dg-txt\" font-size=\"16\" style=\"font-weight:700\">952 ÷ 7 = 136</text></g></svg>","steps":["The bar is all 952. 952 ÷ 7 asks how many 7s fit inside it — so take them out in big easy chunks, not one at a time.","7 × 100 = 700, which fits. Cut that off: 100 groups counted and 252 left.","7 × 30 = 210, which fits. Cut that off: 30 groups counted and 42 left.","7 × 6 = 42, which fits. Cut that off: 6 groups counted and 0 left — the bar is used up.","Add up the groups: 100 + 30 + 6 = 136, so 952 ÷ 7 = 136."]}];
+
+  // One note per figure: a caption that explains the multiplication while the
+  // division is on screen is worse than no caption.
+  var NOTES = [
+    "This is the figure out of the app, running here. It is the second row that a finished long multiplication can never explain: the 2 of 26 is two <em>tens</em>, so everything it makes is a number of tens &mdash; which is why the 0 that holds the place is written first, as a move of its own, before any digit of that row.",
+    "This is the figure out of the app, running here. Nobody divides 952 by 7 one seven at a time, and the written method does not either. The bar comes apart in the chunks a person would really take &mdash; a hundred sevens, then thirty, then six &mdash; and the answer is simply the count of what came out."
+  ];
+
+  var stage = document.getElementById("stepStage");
+  var note  = document.getElementById("stepNote");
+  var cap   = document.getElementById("stepCap");
+  var count = document.getElementById("stepCount");
+  var back  = document.getElementById("stepBack");
+  var play  = document.getElementById("stepPlay");
+  var next  = document.getElementById("stepNext");
+  var tabs  = [].slice.call(document.querySelectorAll(".step-tab"));
+
+  // It plays itself. A visitor should see the thing working without being asked
+  // to operate it, so the figure starts when it scrolls into view, runs to the
+  // end, moves to the other method and keeps going. The controls stay for
+  // anyone who wants to drive, and the moment they do, the loop gets out of
+  // the way and does not come back.
+  var which = 0, at = 0, layers = [], timer = null, hold = null;
+  var auto = true, seen = false;
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function load(n) {
+    which = n;
+    stage.innerHTML = FIGS[n].svg;
+    stage.setAttribute("aria-labelledby", "stepTab" + n);
+    // Read each layer's stage directions once, as the app does.
+    layers = [].slice.call(stage.querySelectorAll("g")).map(function (g) {
+      var tf = (g.getAttribute("data-tf") || "").split("|").filter(Boolean).map(function (part) {
+        var at2 = part.indexOf(":");
+        return { step: Number(part.slice(0, at2)), tf: part.slice(at2 + 1) };
+      });
+      return {
+        el: g,
+        from: g.hasAttribute("data-in") ? Number(g.getAttribute("data-in")) : -1,
+        to: g.hasAttribute("data-out") ? Number(g.getAttribute("data-out")) : Infinity,
+        tf: tf
+      };
+    });
+    note.innerHTML = NOTES[n];
+    tabs.forEach(function (t, i) { t.setAttribute("aria-selected", String(i === n)); });
+    show(0);
+  }
+
+  function show(n) {
+    var steps = FIGS[which].steps;
+    at = Math.max(0, Math.min(steps.length - 1, n));
+    layers.forEach(function (L) {
+      var on = at >= L.from && at < L.to;
+      L.el.style.opacity = on ? "1" : "0";
+      L.el.style.pointerEvents = on ? "" : "none";
+      var tf = "";
+      L.tf.forEach(function (t) { if (t.step <= at) { tf = t.tf; } });
+      if (L.tf.length) { L.el.style.transform = tf; }
+    });
+    cap.innerHTML = steps[at];
+    count.textContent = (at + 1) + " / " + steps.length;
+    back.disabled = at === 0;
+    next.disabled = at === steps.length - 1;
+  }
+
+  function stop() {
+    if (timer) { window.clearTimeout(timer); timer = null; }
+    if (hold) { window.clearTimeout(hold); hold = null; }
+    play.innerHTML = "&#9654;";
+    play.setAttribute("aria-label", "Play");
+  }
+
+  // Long captions get longer on screen. A step that says "Write the 4" does not
+  // need the time a step explaining the placeholder zero does.
+  function dwell() {
+    var n = cap.textContent.length;
+    return Math.max(2400, Math.min(4600, 1000 + n * 24));
+  }
+
+  function tick() {
+    timer = window.setTimeout(function () {
+      timer = null;
+      if (at < FIGS[which].steps.length - 1) { show(at + 1); tick(); return; }
+      // The end of a figure. On the loop, pause on the finished answer, then
+      // take up the other method; by hand, just stop.
+      if (!auto) { stop(); return; }
+      hold = window.setTimeout(function () {
+        hold = null;
+        load((which + 1) % FIGS.length);
+        run();
+      }, 2600);
+    }, dwell());
+  }
+
+  function run() {
+    stop();
+    play.innerHTML = "&#9616;&#9616;";
+    play.setAttribute("aria-label", "Pause");
+    tick();
+  }
+
+  // Any touch of the controls is the visitor taking over, for good.
+  function mine() { auto = false; stop(); }
+
+  back.addEventListener("click", function () { mine(); show(at - 1); });
+  next.addEventListener("click", function () { mine(); show(at + 1); });
+  play.addEventListener("click", function () {
+    if (timer || hold) { mine(); return; }
+    auto = false;
+    if (at === FIGS[which].steps.length - 1) { show(0); }
+    run();
+  });
+
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () {
+      var n = Number(t.getAttribute("data-f"));
+      mine();
+      load(n);
+    });
+  });
+
+  load(0);
+
+  // Start it when it comes into view, and let it rest while it is off screen:
+  // a figure that ran its course in the hero is a figure nobody saw.
+  if (!still && window.IntersectionObserver) {
+    new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!auto) { return; }
+        if (e.isIntersecting) {
+          if (!timer && !hold) {
+            if (seen && at === FIGS[which].steps.length - 1) { show(0); }
+            seen = true;
+            run();
+          }
+        } else {
+          stop();
+        }
+      });
+    }, { threshold: 0.35 }).observe(document.querySelector(".stepper"));
+  }
+}());
+
+/* The page's own motion. It adds its own hooks rather than asking the markup
+   to carry a class on forty elements, and it only switches itself on when the
+   reader has not asked for less motion -- so the styles above stay dormant
+   and the page is simply finished. */
+(function () {
+  "use strict";
+
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still || !window.IntersectionObserver) { return; }
+  var root = document.documentElement;
+  root.classList.add("js-anim");
+
+  /* ---- things that arrive as you reach them ---- */
+  // Groups whose children come in one after another, and singles that do not.
+  var GROUPS = [".feats", ".methods", ".nots", ".facts", ".shots"];
+  var SINGLES = ".sec-head, .chart, .stepper, .privacy > p, .privacy > h2, .shot-cap";
+
+  var rising = [];
+  function mark(el, delay) {
+    el.classList.add("rise");
+    if (delay) { el.style.transitionDelay = delay + "ms"; }
+    rising.push(el);
+  }
+  GROUPS.forEach(function (sel) {
+    [].forEach.call(document.querySelectorAll(sel), function (group) {
+      [].forEach.call(group.children, function (child, i) { mark(child, i * 70); });
+    });
+  });
+  [].forEach.call(document.querySelectorAll(SINGLES), function (el) { mark(el, 0); });
+
+  var reveal = new window.IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) { return; }
+      e.target.classList.add("in");
+      reveal.unobserve(e.target);          // it arrives once, and then it has arrived
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  rising.forEach(function (el) { reveal.observe(el); });
+
+  /* ---- the ladder draws itself when you get to it ---- */
+  var chart = document.querySelector(".chart");
+  if (chart) {
+    new window.IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) { return; }
+        e.target.classList.add("in");
+        obs.unobserve(e.target);
+      });
+    }, { threshold: 0.3 }).observe(chart);
+  }
+
+  /* ---- the masthead, and which section you are in ---- */
+  var masthead = document.querySelector(".masthead");
+  var links = [].slice.call(document.querySelectorAll('.masthead nav a[href^="#"]'));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+  var sections = Object.keys(byId).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+
+  var ticking = false;
+  function onScroll() {
+    if (ticking) { return; }
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      ticking = false;
+      masthead.classList.toggle("scrolled", window.scrollY > 24);
+      // The section the reader is actually in: the last one whose top has
+      // passed a third of the way down the window.
+      var mark2 = window.innerHeight / 3, current = null, i;
+      for (i = 0; i < sections.length; i++) {
+        if (sections[i].getBoundingClientRect().top <= mark2) { current = sections[i].id; }
+      }
+      links.forEach(function (a) {
+        if (a.getAttribute("href").slice(1) === current) { a.setAttribute("aria-current", "true"); }
+        else { a.removeAttribute("aria-current"); }
+      });
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---- the hero is already on screen, so it comes in on load ---- */
+  var hero = document.querySelectorAll(".hero h1, .hero .lede, .hero .cta, .hero .cta-note, .hero .drill");
+  [].forEach.call(hero, function (el, i) {
+    el.classList.add("rise");
+    el.style.transitionDelay = (60 + i * 70) + "ms";
+  });
+  window.requestAnimationFrame(function () {
+    window.requestAnimationFrame(function () {
+      [].forEach.call(hero, function (el) { el.classList.add("in"); });
+    });
+  });
+}());
+</script>
 </body>
 </html>

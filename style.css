@@ -5,6 +5,8 @@
   --ink: #f2efe9;
   --muted: #8e8c93;
   --glow: #F4B13B;
+  --f-display: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+  --f-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Nunito", system-ui, sans-serif;
   color-scheme: dark;
 }
 
@@ -18,7 +20,8 @@ body {
   background-image: radial-gradient(ellipse 90% 50% at 50% 0%, rgba(244, 177, 59, 0.16), transparent 70%);
   background-repeat: no-repeat;
   color: var(--ink);
-  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  font: 400 17px/1.65 var(--f-body);
+  -webkit-font-smoothing: antialiased;
 }
 
 main {
@@ -40,18 +43,24 @@ nav a:hover, nav a[aria-current] { color: var(--ink); }
 a { color: var(--glow); }
 
 h1 {
-  font-size: 40px;
-  line-height: 1.15;
-  font-weight: 600;
+  font-family: var(--f-display);
+  font-size: 44px;
+  line-height: 1.06;
+  font-weight: 800;
   letter-spacing: -0.02em;
   margin: 0 0 12px;
+  text-wrap: balance;
 }
 
 h2 {
-  font-size: 20px;
-  font-weight: 600;
+  font-family: var(--f-display);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   margin: 40px 0 8px;
 }
+
+a:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; border-radius: 4px; }
 
 p, li { color: var(--ink); }
 
